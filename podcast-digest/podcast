@@ -436,7 +436,13 @@ def claude(prompt):
             input=prompt, capture_output=True, text=True, cwd=empty, timeout=900,
         )
     if r.returncode != 0:
-        raise RuntimeError((r.stderr or r.stdout).strip()[:500])
+        # The JSON output puts the actual reason in "result"; the usage block before it is noise.
+        try:
+            err = json.loads(r.stdout)
+            reason = err.get("result") or err.get("subtype") or ""
+        except ValueError:
+            reason = ""
+        raise RuntimeError((reason or r.stderr or r.stdout).strip()[:500])
     data = json.loads(r.stdout)
     return data.get("result", ""), data.get("usage", {})
 

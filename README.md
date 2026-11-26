@@ -59,7 +59,7 @@ A podcast can run itself Monday to Friday at 21:00 through a launchd agent that 
 
 Every run ends by writing `podcast-digest/public/status.json` and copying it to echo-dash with the feeds: each podcast's mission (the "Why this podcast exists" paragraph of the `mission-statement.md` in its `context_files`), its schedule (read from its launchd agent), the times it is next due, its last fetch with any unreachable sources, and its five latest episodes. AdminApp's dashboard reads that file for its **Podcasts** panel and page, which marks a podcast late when a run was due and nothing happened. `podcast status` rewrites it now.
 
-A podcast made by another job's schedule names that job's launchd label under `schedules` in `podcast-digest/settings.json`. The Echo3 briefings are made by the site optimiser's weekly pull: `"schedules": {"echo3": "local.site-analytics.weekly-pull"}`.
+A podcast made by another job's schedule names that job's launchd label under `schedules` in `podcast-digest/settings.json`. The Echo3 Weekly Report is made by the site optimiser's weekly pull: `"schedules": {"echo3": "local.site-analytics.weekly-pull"}`.
 
 The Mac must be awake: a run missed while asleep happens as soon as it wakes. `sudo pmset repeat wakeorpoweron MTWRF 20:55:00` wakes it first, and `caffeinate -i` in the plist keeps it awake until the run ends. A closed laptop on battery will not wake.
 

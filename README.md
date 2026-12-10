@@ -4,7 +4,7 @@ A Claude Code command that turns the sources you follow into a short research di
 
 You give it a sources file: what you want to learn, the question you are trying to answer, and the CONTENT to follow. CONTENT can be written (blogs, documentation updates, status feeds) or podcast (audio episodes). It fetches anything new, has Claude screen each item against your goals, writes a digest, and voices it as a conversation between two hosts.
 
-Everything runs on your Mac: on demand, or on a weekday schedule (see Scheduled podcasts).
+It runs on your Mac, on demand or on a weekday schedule (see Scheduled podcasts). Daily SEO News runs on echo-dash, an always-on server, so it does not need the Mac to be awake: see [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## How it works
 
@@ -53,15 +53,27 @@ Both stay local, like every sources file.
 
 ## Scheduled podcasts
 
-A podcast can run itself Monday to Friday at 21:00 through a launchd agent that calls `podcast run <name>`. Copy `launchd/podcast-run.example.plist`, replace `NAME` and `ROOT`, save it in `~/Library/LaunchAgents/` and load it with `launchctl bootstrap gui/$(id -u) <plist>`. Output goes to `podcast-digest/logs/run-<name>.log`.
+A podcast in its own folder can keep its key settings in `sources/<name>/config.json` (template: `sources/_config.example.json`):
+
+- `schedule`: the days, the time and the time zone it is made, such as weekdays at 09:00 `Europe/London`.
+- `covers`: `previous-day` makes each episode cover the day before, midnight to midnight in the schedule's time zone, with Monday's covering Friday to Sunday. A run that was missed is caught up by the next one, up to 7 days back. Without it, each run covers everything not yet seen since the look-back date.
+- `max_minutes`: the episode's length cap.
+
+`podcast schedule <name>` writes the launchd agent from that schedule, converted to the Mac's own clock, and reloads it. Run it after changing the schedule. Output goes to `podcast-digest/logs/run-<name>.log`.
+
+A podcast without that file can still run on a schedule: copy `launchd/podcast-run.example.plist`, replace `NAME` and `ROOT`, save it in `~/Library/LaunchAgents/` and load it with `launchctl bootstrap gui/$(id -u) <plist>`.
 
 ## What is scheduled and what was made: status.json
 
 Every run ends by writing `podcast-digest/public/status.json` and copying it to echo-dash with the feeds: each podcast's mission (the "Why this podcast exists" paragraph of the `mission-statement.md` in its `context_files`), its schedule (read from its launchd agent), the times it is next due, its last fetch with any unreachable sources, and its five latest episodes. AdminApp's dashboard reads that file for its **Podcasts** panel and page, which marks a podcast late when a run was due and nothing happened. `podcast status` rewrites it now.
 
+## News pages: public/<name>/news/
+
+After each episode, `digest` writes `podcast-digest/public/<name>/news/<digest name>.md`: the episode title, two or three sentences on what it covered, and links to its three to six most significant articles, each with one line on why it matters. Links come only from the posts behind that episode's notes; the script drops any other URL. The file is copied to echo-dash with the feeds, and AdminApp's **News** page lists these files. A failed news call is logged and never stops the episode.
+
 A podcast made by another job's schedule names that job's launchd label under `schedules` in `podcast-digest/settings.json`. The Echo3 Weekly Report is made by the site optimiser's weekly pull: `"schedules": {"echo3": "local.site-analytics.weekly-pull"}`.
 
-The Mac must be awake: a run missed while asleep happens as soon as it wakes. `sudo pmset repeat wakeorpoweron MTWRF 20:55:00` wakes it first, and `caffeinate -i` in the plist keeps it awake until the run ends. A closed laptop on battery will not wake.
+The Mac must be awake: a run missed while asleep happens as soon as it wakes. `sudo pmset repeat wakeorpoweron MTWRF <five minutes before the run>` wakes it first, and `caffeinate -i` in the plist keeps it awake until the run ends. A closed laptop on battery will not wake.
 
 ## Making a new podcast
 
@@ -93,6 +105,9 @@ Each sources file is its own podcast, with its own folder under `podcast-digest/
 | `sources/_mission-statement.example.md` | Template for a podcast's own mission statement |
 | `sources/_resources.example.md` | Template for a podcast's resources list |
 | `launchd/podcast-run.example.plist` | Template for a weekday schedule |
+| `deploy/push-to-echo-dash.sh` | Copies the script and the server podcasts' sources to echo-dash ([DEPLOYMENT.md](DEPLOYMENT.md)) |
+| `deploy/set-claude-token.sh` | Stores a Claude login token on echo-dash |
+| `DEPLOYMENT.md` | How echo-dash makes podcasts and builds the shared feed |
 | `MISSION-STATEMENT.example.md` | Template for a mission statement listed in `context_files` |
 | `NOTES.md` | Parked ideas: the original scheduling design, and iCloud or Google Drive storage |
 
@@ -111,6 +126,7 @@ podcast-digest/
     episode-scripts/<date>.md             the two-host script that was voiced
   public/<name>/episodes/<date>.mp3
   public/status.json                every podcast's mission, schedule, last run and latest episodes
+  public/<name>/news/               one news page per episode, for AdminApp's News page
 ```
 
 Episodes reach the phone through a private podcast feed on echo-dash, an always-on server in your Tailscale network, so the Mac does not need to be awake for listening. Only devices signed in to the tailnet can fetch it. Setup, and why it is built this way: [setup-podcasts-feed.md](setup-podcasts-feed.md).

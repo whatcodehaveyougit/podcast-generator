@@ -1,0 +1,27 @@
+{
+  "about": "Key settings for this podcast. Copy to sources/<name>/config.json. The script reads it on every run. After changing the schedule, run `podcast-digest/podcast schedule <name>`.",
+  "title": "My Podcast",
+  "podcast": "<name>",
+  "schedule": {
+    "days": [
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri"
+    ],
+    "time": "09:00",
+    "timezone": "Europe/London"
+  },
+  "schedule_means": "Made at 9am UK time every weekday: GMT in winter, BST in summer. Use \"UTC\" as the timezone to stay at 9am GMT all year (10am UK time in summer).",
+  "covers": "previous-day",
+  "covers_means": "Each episode covers the news published the day before, midnight to midnight UK time. Monday's covers Friday, Saturday and Sunday. If a run is missed, the next one also picks up the days it missed, up to 7 days back.",
+  "max_minutes": 15,
+  "runs_on": "where it runs",
+  "listen": "where you listen",
+  "files": {
+    "podcast.md": "what to learn, what counts as useful, what to ignore",
+    "mission-statement.md": "why this podcast exists, read by every prompt",
+    "resources.md": "the sources followed, and those left out and why"
+  }
+}

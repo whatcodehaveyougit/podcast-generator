@@ -6,6 +6,7 @@ sources/*
 !sources/_template.md
 !sources/_mission-statement.example.md
 !sources/_resources.example.md
+!sources/_config.example.json
 
 # Who I am: personal, shared by every podcast.
 USER.md
